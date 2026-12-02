@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Normalize mzML spectrum IDs for MSBooster using the declared native ID
+  format, preserving scan numbers, peak data, and the final output filename.
+  Existing mzML files can be normalized without conversion.
+
 ## [1.1.4] - 2026-11-20
 
 ### Changed

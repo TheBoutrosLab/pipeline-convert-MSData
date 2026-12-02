@@ -6,6 +6,7 @@ nextflow.enable.dsl = 2
 
 include { convert_msdata_OpenMS } from "${projectDir}/modules/convert_msdata_OpenMS"
 include { convert_msdata_ProteoWizard } from "${projectDir}/modules/convert_msdata_ProteoWizard"
+include { normalize_mzml } from "${projectDir}/modules/normalize_mzml"
 include { index_msdata } from "${projectDir}/modules/index_msdata"
 include { pick_peaks } from "${projectDir}/modules/pick_peaks"
 include { print_prelogue; validate_input_format } from "${projectDir}/modules/common"
@@ -36,8 +37,14 @@ workflow {
             if (!seen_fractions.add([sample_name, fraction_id])) {
                 throw new IllegalArgumentException("Duplicate sample_name/fraction_id in input CSV: ${sample_name}/${fraction_id}")
             }
-            validate_input_format(input_path)
             def msdata = file(input_path)
+            if (params.normalize_demux_ids) {
+                if (!msdata.extension.equalsIgnoreCase('mzML')) {
+                    throw new IllegalArgumentException("normalize_demux_ids requires mzML input: ${input_path}")
+                }
+            } else {
+                validate_input_format(input_path)
+            }
             def scan_path = row.scan?.trim()
             if (msdata.extension.equalsIgnoreCase('wiff') && !scan_path) {
                 throw new IllegalArgumentException("A scan companion file is required for WIFF input: ${input_path}")
@@ -61,7 +68,9 @@ workflow {
         }
     }
 
-    if (params.convert_algorithm == 'OpenMS') {
+    if (params.normalize_demux_ids) {
+        msdata = raw_ms.map { meta, input_msdata, _ -> tuple(meta, input_msdata) }
+    } else if (params.convert_algorithm == 'OpenMS') {
         convert_msdata_OpenMS(raw_ms)
         msdata = convert_msdata_OpenMS.out
     } else {
@@ -69,15 +78,15 @@ workflow {
         msdata = convert_msdata_ProteoWizard.out
     }
 
-    if (params.run_index) {
-        index_msdata(msdata)
+    if (!params.normalize_demux_ids && params.run_index) {
+        msdata = index_msdata(msdata)
     }
 
-    if (params.peak_picking_openms) {
-        if (params.run_index) {
-            pick_peaks(index_msdata.out)
-        } else {
-            pick_peaks(msdata)
-        }
+    if (!params.normalize_demux_ids && params.peak_picking_openms) {
+        msdata = pick_peaks(msdata)
+    }
+
+    if (params.normalize_demux_output) {
+        normalize_mzml(msdata)
     }
 }
