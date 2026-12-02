@@ -86,7 +86,7 @@
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
       <li class="breadcrumb-item active">Pipeline Steps</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/TheBoutrosLab/pipeline-convert-MSData/blob/1834209b42f79e849eed02904a18f0250664f5ef/README.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/TheBoutrosLab/pipeline-convert-MSData/blob/69291a380f00106a2b5275b190ed113e6b2c00c8/README.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -95,7 +95,7 @@
             <div class="section" itemprop="articleBody">
               
                 <h2 id="pipeline-steps">Pipeline Steps</h2>
-<p><img alt="alt text" src="../img/flow-diagram.drawio.svg?raw=true" /></p>
+<p><img alt="MS data conversion and mzML normalization workflow" src="../img/flow-diagram.svg?raw=true" /></p>
 <p>The input MS data is converted using either msconvert from ProteoWizard, followed by a call to the <code>FileConverter</code> command from OpenMS (which can be turned off by setting <code>run_index</code> to <code>false</code>). This is to remove errors from files (e.g. the index), to update file formats to new versions, or to check whether information is lost upon reading or writing (see <a href="https://abibuilder.informatik.uni-tuebingen.de/archive/openms/Documentation/nightly/html/TOPP_FileConverter.html">here</a>). For mzML, the <code>PeakPickerHiRes</code> command from OpenMS can used to convert it into centroid mzML as an alternative to the vendor specific peak picking. However only one pick picking algorithm should run.</p>
 <p>This pipeline supports all file formats that OpenMS and ProteoWizard supports. For OpenMS, find the list of formats <a href="https://abibuilder.informatik.uni-tuebingen.de/archive/openms/Documentation/nightly/html/TOPP_FileConverter.html">here</a>, and for ProteoWizard <a href="https://proteowizard.sourceforge.io/tools.shtml">here</a>. The <code>PeakPickerHiRes</code> from OpenMS only supports output format as mzML.</p>
 <hr />
