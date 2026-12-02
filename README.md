@@ -69,7 +69,7 @@ This pipeline converts between different data formats of mass spectrometry based
 
 ## Pipeline Steps
 
-![alt text](img/flow-diagram.drawio.svg?raw=true)
+![MS data conversion and mzML normalization workflow](img/flow-diagram.svg?raw=true)
 
 The input MS data is converted using either msconvert from ProteoWizard, followed by a call to the `FileConverter` command from OpenMS (which can be turned off by setting `run_index` to `false`). This is to remove errors from files (e.g. the index), to update file formats to new versions, or to check whether information is lost upon reading or writing (see [here](https://abibuilder.informatik.uni-tuebingen.de/archive/openms/Documentation/nightly/html/TOPP_FileConverter.html)). For mzML, the `PeakPickerHiRes` command from OpenMS can used to convert it into centroid mzML as an alternative to the vendor specific peak picking. However only one pick picking algorithm should run.
 
@@ -105,6 +105,7 @@ may contain letters, numbers, underscores, periods, and hyphens.
 | `ucla_cds` | bool | Compatibility flag required by the shared work-directory setup. Keep `false` outside the legacy UCLA-CDS environment. |
 | `work_dir` | string(path) | Optional location for Nextflow intermediate files. |
 | `base_resource_update` | namespace | Optional per-process CPU and memory multipliers applied to the default allocations. |
+| `normalize_demux_ids` | bool | Normalize spectrum IDs in existing mzML without conversion or peak picking. Requires mzML input and output. |
 | `run_index` | bool | Whether to run the indexing step for the output file using OpenMS' `FileConverter` command to clean up and update file version. |
 
 > [!NOTE]
@@ -116,6 +117,16 @@ may contain letters, numbers, underscores, periods, and hyphens.
 ---
 
 ## Outputs
+
+When ProteoWizard applies the `demultiplex` filter to an mzML conversion, the
+pipeline normalizes spectrum IDs using the native ID format declared for each
+spectrum's source file. For supported key-value formats, it retains the native
+fields in their defined order and saves each changed ID as spectrum metadata.
+It updates spectrum references and rebuilds an existing index. Normalization
+requires a supported native ID format declared in the source metadata.
+Use `--normalize_demux_ids true` to run this step directly on existing mzML.
+The final mzML keeps the pipeline's usual filename. Set
+`save_intermediate_files` to keep the pre-normalization files.
 
 Final files are saved under `<output_dir>/convert-MSData-<version>/<sample_name>/<tool-version>/output/`. If input basenames are unique within every sample, each file retains its original basename: `LFQ_Orbitrap_AIF_Ecoli_01.raw` becomes `LFQ_Orbitrap_AIF_Ecoli_01.mzML`. If any sample contains overlapping input basenames, every file in the CSV receives a `_<fraction_id>` suffix, including files from other samples, so naming is consistent across the experiment. Indexing and peak picking retain the chosen basename. The pipeline rejects any remaining output-name collision. Downstream tools must recognize suffixed names when they occur. Pipeline logs for the whole run are stored under the timestamped `log-convert-MSData-*` directory at the version root.
 

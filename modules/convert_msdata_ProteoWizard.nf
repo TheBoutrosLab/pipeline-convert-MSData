@@ -9,12 +9,12 @@ process convert_msdata_ProteoWizard {
     publishDir { "${params.final_output_dir}/${meta.sample_name}/${params.software_dir}/output" },
         mode: 'copy',
         pattern: "*.${params.output_format}",
-        enabled: params.run_index == false && params.peak_picking_openms == false
+        enabled: !params.run_index && !params.peak_picking_openms && !params.normalize_demux_output
 
     publishDir { "${params.intermediate_file_dir}/${meta.sample_name}/${params.software_dir}/intermediate/${task.process.replace(':', '/')}" },
         mode: 'copy',
         pattern: "*.${params.output_format}",
-        enabled: params.save_intermediate_files && (params.run_index || params.peak_picking_openms)
+        enabled: params.save_intermediate_files && (params.run_index || params.peak_picking_openms || params.normalize_demux_output)
 
     input:
         tuple(

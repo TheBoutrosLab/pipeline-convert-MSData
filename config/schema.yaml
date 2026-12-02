@@ -39,6 +39,10 @@ pwiz_extra_args:
   type: String
   default: ' '
   help: Extra arguments to be passed to `MSConvert` (*e.g.* '--zlib', '--zlib --64 --inten64').
+normalize_demux_ids:
+  type: Bool
+  default: false
+  help: Normalize spectrum IDs in existing mzML without conversion.
 run_index:
   type: Bool
   default: true
