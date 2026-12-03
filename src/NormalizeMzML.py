@@ -222,6 +222,8 @@ class MzmlWriter:
             return
 
         path = tuple(self.path[1:] if self.indexed else self.path)
+        if self.indexed and path == ("mzML",):
+            self.output.write("\n  ")
         if path[:-1] == SPECTRUM and tag not in PARAMETERS:
             self.write_original_id()
 
@@ -246,18 +248,25 @@ class MzmlWriter:
             path = tuple(self.path[1:] if self.indexed else self.path)
             if path == SPECTRUM:
                 self.write_original_id()
-            if self.indexed and len(self.path) == 1:
+            indexed_root = self.indexed and len(self.path) == 1
+            if indexed_root:
                 self.write_index(name)
+                # MSFragger expects the closing tag on its own final line.
+                self.output.write("\n")
             self.xml.endElement(name)
+            if indexed_root:
+                self.output.write("\n")
         self.path.pop()
 
     def text(self, value):
         """Pass XML character data through without decoding the peak arrays."""
+        if self.indexed and len(self.path) == 1 and value.isspace():
+            return
         if not self.skipping_footer():
             self.xml.characters(value)
 
     def skipping_footer(self):
-        """Skip old index data and whitespace outside the indexed mzML payload."""
+        """Identify elements belonging to the input index footer."""
         return self.indexed and len(self.path) > 1 and self.path[1] != "mzML"
 
     def comment(self, value):
@@ -280,24 +289,31 @@ class MzmlWriter:
         self.xml.endElement(name)
 
     def write_index(self, name):
-        """Write the index, index location, and checksum over the required bytes."""
+        """Write an indented index footer and record its byte offset and checksum."""
         indexes = {kind: entries for kind, entries in self.offsets.items() if entries}
+        self.output.write("\n  ")
         index_offset = self.output.stream.tell()
         index_list = qualify(name, "indexList")
         index = qualify(name, "index")
         offset = qualify(name, "offset")
         self.xml.startElement(index_list, {"count": str(len(indexes))})
         for kind, entries in indexes.items():
+            self.output.write("\n    ")
             self.xml.startElement(index, {"name": kind})
             for original, position in entries:
                 identifier = original
                 if kind == "spectrum":
                     identifier = self.ids.changes.get(original, original)
                 metadata = self.ids.index_metadata.get((kind, original), {})
+                self.output.write("\n      ")
                 self.write_element(offset, {"idRef": identifier, **metadata}, str(position))
+            self.output.write("\n    ")
             self.xml.endElement(index)
+        self.output.write("\n  ")
         self.xml.endElement(index_list)
+        self.output.write("\n  ")
         self.write_element(qualify(name, "indexListOffset"), {}, str(index_offset))
+        self.output.write("\n  ")
         checksum = qualify(name, "fileChecksum")
         self.xml.startElement(checksum, {})
         self.xml.characters(self.output.digest.hexdigest())

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Format regenerated mzML indexes as indented XML and write the closing
+  tag on its own final line for MSFragger.
+
 ## [1.2.0] - 2026-12-02
 
 ### Fixed
